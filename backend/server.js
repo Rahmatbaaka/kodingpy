@@ -47,7 +47,7 @@ app.use('/api/admin', adminRoutes);
 app.get('/api/dashboard', protectUser, getDashboard);
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 7860;
 app.listen(PORT, () => {
   console.log(`Server backend berjalan di http://localhost:${PORT}`);
 });
