@@ -1,0 +1,166 @@
+.kodingpy-navbar-wrap {
+  width: 100%;
+  border-bottom: 2px solid var(--ink-black);
+  background-color: var(--bg-paper);
+}
+
+.kodingpy-navbar {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0.95rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-sizing: border-box;
+}
+
+.navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  color: var(--ink-black);
+  flex-shrink: 0;
+}
+
+.navbar-brand-badge {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--python-blue);
+  color: #ffffff;
+  border: 2px solid var(--ink-black);
+  border-radius: 50%;
+  box-shadow: 2px 2px 0px var(--ink-black);
+}
+
+.navbar-brand-text {
+  font-family: 'Kalam', cursive;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.navbar-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.65rem;
+}
+
+.navbar-links-group {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.navbar-nav-list {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.navbar-link {
+  text-decoration: none;
+  font-family: 'Kalam', cursive;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink-black);
+  padding: 0.3rem 0.6rem;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.navbar-link:hover {
+  background-color: var(--python-tint);
+  border-color: var(--ink-black);
+}
+
+.navbar-link-active {
+  background-color: var(--python-tint);
+  border-color: var(--ink-black);
+  color: var(--python-blue);
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.navbar-action-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.98rem;
+  padding: 0.42rem 1rem;
+}
+
+.navbar-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  background-color: var(--surface-card);
+  border: 2px solid var(--ink-black);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0px var(--ink-black);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-black);
+}
+
+.navbar-role-tag {
+  font-family: 'Kalam', cursive;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--python-blue);
+}
+
+.navbar-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  padding: 0.4rem 0.9rem;
+}
+
+@media (max-width: 820px) {
+  .kodingpy-navbar {
+    flex-wrap: wrap;
+  }
+
+  .navbar-menu-toggle {
+    display: inline-flex;
+  }
+
+  .navbar-links-group {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 0.75rem;
+    border-top: 2px dashed #cbd5e1;
+  }
+
+  .navbar-links-group.is-open {
+    display: flex;
+  }
+
+  .navbar-nav-list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+  }
+
+  .navbar-actions {
+    flex-wrap: wrap;
+  }
+}

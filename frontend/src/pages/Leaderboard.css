@@ -1,0 +1,149 @@
+.leaderboard-container {
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  box-sizing: border-box;
+}
+
+.leaderboard-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.leaderboard-title {
+  margin: 0;
+  font-family: 'Kalam', cursive;
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.leaderboard-subtitle {
+  margin: 0.4rem 0 0;
+  font-size: 0.96rem;
+  color: var(--ink-muted);
+}
+
+.leaderboard-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  background-color: var(--python-tint);
+  border: 2px solid var(--ink-black);
+  border-radius: 999px;
+  font-family: 'Kalam', cursive;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--python-blue);
+}
+
+.leaderboard-card {
+  padding: 1.25rem;
+  overflow-x: auto;
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.leaderboard-table th {
+  font-family: 'Kalam', cursive;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink-black);
+  padding: 0.8rem 1rem;
+  border-bottom: 2px solid var(--ink-black);
+  background-color: var(--bg-paper);
+}
+
+.leaderboard-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1.5px dashed #cbd5e1;
+  color: var(--ink-black);
+  vertical-align: middle;
+}
+
+.leaderboard-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.leaderboard-table tbody tr:hover {
+  background-color: var(--python-tint);
+}
+
+.rank-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 0.45rem;
+  border: 2px solid var(--ink-black);
+  border-radius: 8px;
+  font-family: 'Kalam', cursive;
+  font-weight: 700;
+  background-color: var(--surface-card);
+}
+
+.rank-pill-top {
+  background-color: var(--python-yellow);
+}
+
+.user-name-cell {
+  font-weight: 600;
+  color: var(--ink-black);
+}
+
+.user-bio-text {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.84rem;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.rating-value {
+  font-family: 'Kalam', cursive;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--python-blue);
+}
+
+.max-rating-value {
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.leaderboard-state-box {
+  padding: 2.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.85rem;
+}
+
+.leaderboard-state-title {
+  margin: 0;
+  font-family: 'Kalam', cursive;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.leaderboard-state-text {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.94rem;
+  color: var(--ink-muted);
+}

@@ -1,0 +1,119 @@
+@import url('https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg-paper: #FAF9F6;
+  --surface-card: #FFFFFF;
+  --ink-black: #0F172A;
+  --ink-muted: #334155;
+  --python-blue: #306998;
+  --python-sky: #4B8BBE;
+  --python-tint: #DBEAFE;
+  --python-yellow: #FFE873;
+}
+
+body {
+  background-color: var(--bg-paper);
+  color: var(--ink-black);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  /* Pola titik buku sketsa sangat halus */
+  background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.font-sketch {
+  font-family: 'Kalam', 'Patrick Hand', cursive;
+}
+
+/* Kotak & Card Bergaya Garis Tangan */
+.sketch-box {
+  background-color: var(--surface-card);
+  border: 2px solid var(--ink-black);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  box-shadow: 4px 4px 0px var(--ink-black);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sketch-box-interactive:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px var(--ink-black);
+}
+
+/* Tombol Utama Python Blue */
+.sketch-btn-primary {
+  font-family: 'Kalam', cursive;
+  font-weight: 700;
+  background-color: var(--python-blue);
+  color: #FFFFFF;
+  border: 2px solid var(--ink-black);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  box-shadow: 3px 3px 0px var(--ink-black);
+  padding: 0.55rem 1.25rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.sketch-btn-primary:hover {
+  background-color: var(--python-sky);
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0px var(--ink-black);
+}
+
+.sketch-btn-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--ink-black);
+}
+
+/* Tombol Sekunder Kertas */
+.sketch-btn-secondary {
+  font-family: 'Kalam', cursive;
+  font-weight: 700;
+  background-color: var(--surface-card);
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
+  box-shadow: 3px 3px 0px var(--ink-black);
+  padding: 0.55rem 1.25rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.sketch-btn-secondary:hover {
+  background-color: var(--python-tint);
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0px var(--ink-black);
+}
+
+/* Sapuan Stabilo Kuning di Belakang Judul */
+.sketch-highlight {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+}
+
+.sketch-highlight::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 12%;
+  bottom: 8%;
+  background-color: var(--python-yellow);
+  transform: rotate(-1.5deg);
+  z-index: -1;
+  border-radius: 4px 12px 6px 10px;
+}
+
+/* Input Form Tegak Lurus namun Tetap Bertekstur Tinta */
+.sketch-input {
+  background-color: var(--surface-card);
+  border: 2px solid var(--ink-black);
+  border-radius: 8px 14px 10px 12px / 12px 10px 14px 8px;
+  padding: 0.6rem 0.9rem;
+  outline: none;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.sketch-input:focus {
+  border-color: var(--python-blue);
+  box-shadow: 3px 3px 0px var(--python-blue);
+}
