@@ -18,15 +18,34 @@ const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
 
-connectDB();
+const allowedOrigins = [
+  'http://localhost:5173',
+  process.env.CLIENT_URL ? process.env.CLIENT_URL.replace(/\/$/, '') : null,
+].filter(Boolean);
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Origin tidak diizinkan oleh CORS'));
+      }
+    },
     credentials: true,
   })
 );
 app.use(express.json());
+
+// Pastikan koneksi MongoDB selesai sebelum route memproses query
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -47,7 +66,13 @@ app.use('/api/admin', adminRoutes);
 app.get('/api/dashboard', protectUser, getDashboard);
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 7860;
-app.listen(PORT, () => {
-  console.log(`Server backend berjalan di http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5000;
+  connectDB().then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server backend berjalan di http://localhost:${PORT}`);
+    });
+  });
+}
+
+module.exports = app;

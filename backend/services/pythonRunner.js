@@ -1,141 +1,96 @@
-const { spawn } = require('child_process');
-const fs = require('fs/promises');
-const os = require('os');
-const path = require('path');
+let lastRequestTime = 0;
 
-const TEMP_DIR = path.join(__dirname, '..', 'temp');
-const PYTHON_CMD = process.env.PYTHON_CMD || 'python';
-const MAX_OUTPUT_BYTES = 256 * 1024;
-
-function buildSafeEnv() {
-  const safeEnv = {
-    PYTHONIOENCODING: 'utf-8',
-  };
-  if (process.env.PATH) safeEnv.PATH = process.env.PATH;
-  if (process.env.SystemRoot) safeEnv.SystemRoot = process.env.SystemRoot;
-  if (process.env.SYSTEMROOT) safeEnv.SYSTEMROOT = process.env.SYSTEMROOT;
-  return safeEnv;
+async function throttlePiston() {
+  const now = Date.now();
+  const elapsed = now - lastRequestTime;
+  if (elapsed < 250) {
+    await new Promise((resolve) => setTimeout(resolve, 250 - elapsed));
+  }
+  lastRequestTime = Date.now();
 }
 
-async function runPythonCode({ source_code, input_data = '', time_limit_ms = 1000 }) {
-  await fs.mkdir(TEMP_DIR, { recursive: true });
+async function runPythonCode({ source_code, input_data = '', time_limit_ms = 2000 }) {
+  const limitMs = Number(time_limit_ms) || 2000;
 
-  const fileName = `run_${Date.now()}_${Math.floor(Math.random() * 100000)}.py`;
-  const filePath = path.join(TEMP_DIR, fileName);
+  const runnerScript = `
+import tracemalloc, time, sys, runpy, traceback
 
-  await fs.writeFile(filePath, String(source_code || ''), 'utf8');
+tracemalloc.start()
+_start = time.perf_counter()
+_exit_code = 0
+try:
+    runpy.run_path("solution.py", run_name="__main__")
+except SystemExit as e:
+    _exit_code = e.code if isinstance(e.code, int) else 1
+except Exception:
+    traceback.print_exc()
+    _exit_code = 1
+finally:
+    _ms = round((time.perf_counter() - _start) * 1000, 2)
+    _kb = round(tracemalloc.get_traced_memory()[1] / 1024, 2)
+    tracemalloc.stop()
+    sys.stderr.write(f"\\n__METRICS__:{_ms}:{_kb}:{_exit_code}")
+`;
 
-  const startTime = process.hrtime.bigint();
+  await throttlePiston();
 
-  try {
-    return await new Promise((resolve) => {
-      const child = spawn(PYTHON_CMD, ['-I', filePath], {
-        cwd: os.tmpdir(),
-        env: buildSafeEnv(),
-        stdio: ['pipe', 'pipe', 'pipe'],
-      });
+  const response = await fetch('https://emkc.org/api/v2/piston/execute', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      language: 'python',
+      version: '3.10.0',
+      files: [
+        { name: 'runner.py', content: runnerScript },
+        { name: 'solution.py', content: source_code },
+      ],
+      stdin: String(input_data || ''),
+      run_timeout: Math.min(limitMs + 1000, 5000),
+    }),
+  });
 
-      let stdout = '';
-      let stderr = '';
-      let outputBytes = 0;
-      let outputExceeded = false;
-      let timedOut = false;
-      let settled = false;
-
-      const finish = (result) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        resolve(result);
-      };
-
-      const timer = setTimeout(() => {
-        timedOut = true;
-        child.kill('SIGKILL');
-      }, Math.max(100, Number(time_limit_ms) || 1000));
-
-      child.stdout.on('data', (chunk) => {
-        outputBytes += chunk.length;
-        if (outputBytes > MAX_OUTPUT_BYTES) {
-          outputExceeded = true;
-          child.kill('SIGKILL');
-          return;
-        }
-        stdout += chunk.toString();
-      });
-
-      child.stderr.on('data', (chunk) => {
-        outputBytes += chunk.length;
-        if (outputBytes > MAX_OUTPUT_BYTES) {
-          outputExceeded = true;
-          child.kill('SIGKILL');
-          return;
-        }
-        stderr += chunk.toString();
-      });
-
-      child.on('error', (err) => {
-        const elapsedMs = Number(process.hrtime.bigint() - startTime) / 1e6;
-        finish({
-          status: 'Runtime Error',
-          stdout: '',
-          stderr: err.message || 'Gagal menjalankan proses Python.',
-          execution_time: Math.round(elapsedMs * 100) / 100,
-          memory_used: 0,
-        });
-      });
-
-      child.on('close', (code) => {
-        const elapsedMs = Number(process.hrtime.bigint() - startTime) / 1e6;
-        const execution_time = Math.round(elapsedMs * 100) / 100;
-
-        if (timedOut) {
-          return finish({
-            status: 'Time Limit Exceeded',
-            stdout: stdout.trimEnd(),
-            stderr: 'Waktu eksekusi melebihi batas.',
-            execution_time,
-            memory_used: 0,
-          });
-        }
-
-        if (outputExceeded) {
-          return finish({
-            status: 'Runtime Error',
-            stdout: stdout.trimEnd(),
-            stderr: 'Output melebihi batas maksimal 256 KB.',
-            execution_time,
-            memory_used: 0,
-          });
-        }
-
-        if (code !== 0 || stderr.trim().length > 0) {
-          return finish({
-            status: 'Runtime Error',
-            stdout: stdout.trimEnd(),
-            stderr: stderr.trim(),
-            execution_time,
-            memory_used: 0,
-          });
-        }
-
-        return finish({
-          status: 'OK',
-          stdout: stdout.trimEnd(),
-          stderr: '',
-          execution_time,
-          memory_used: 0,
-        });
-      });
-
-      if (input_data !== undefined && input_data !== null) {
-        child.stdin.write(String(input_data));
-      }
-      child.stdin.end();
-    });
-  } finally {
-    await fs.unlink(filePath).catch(() => {});
+  if (!response.ok) {
+    return {
+      status: 'Runtime Error',
+      execution_time: 0,
+      memory_used: 0,
+      stdout: '',
+      stderr: `Piston API error: HTTP ${response.status}`,
+    };
   }
+
+  const data = await response.json();
+  const run = data.run || {};
+  const rawStderr = run.stderr || '';
+  const stdout = run.stdout || '';
+
+  let execution_time = 0;
+  let memory_used = 0;
+  let exitCode = run.code ?? 0;
+  let cleanStderr = rawStderr;
+
+  const match = rawStderr.match(/__METRICS__:([\d.]+):([\d.]+):(\d+)/);
+  if (match) {
+    execution_time = parseFloat(match[1]);
+    memory_used = parseFloat(match[2]);
+    exitCode = parseInt(match[3], 10);
+    cleanStderr = rawStderr.replace(/\n?__METRICS__:[\d.]+:[\d.]+:\d+/, '').trim();
+  }
+
+  let status = 'Accepted';
+  if (run.signal === 'SIGKILL' || execution_time > limitMs) {
+    status = 'Time Limit Exceeded';
+  } else if (exitCode !== 0) {
+    status = 'Runtime Error';
+  }
+
+  return {
+    status,
+    execution_time,
+    memory_used,
+    stdout,
+    stderr: cleanStderr,
+  };
 }
 
 module.exports = { runPythonCode };
