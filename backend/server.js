@@ -1,5 +1,7 @@
-const dns = require('node:dns');
-dns.setServers(['1.1.1.1', '8.8.8.8']);
+if (!process.env.VERCEL) {
+  const dns = require('node:dns');
+  dns.setServers(['1.1.1.1', '8.8.8.8']);
+}
 
 require('dotenv').config();
 const express = require('express');
